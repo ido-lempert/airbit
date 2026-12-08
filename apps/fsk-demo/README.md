@@ -15,7 +15,7 @@ packages/dsp/src/    (@airbit/dsp) framework-free, no DOM / Web Audio (runs in N
   protocol/frame.ts  length | payload | CRC-16 frame, bytes <-> symbols
   protocol/crc16.ts
 apps/fsk-demo/src/audio/
-  rx.worklet.ts      AudioWorklet that runs FskReceiver on the mic signal
+  rx.worklet.ts      AudioWorklet that runs FskReceiver on the mic signal (inlined at build, loaded from a Blob URL)
   web-audio.ts       AudioContext, getUserMedia, speaker playback (the only Web Audio code)
 apps/fsk-demo/src/main.ts  the test page (plain TS, no framework)
 packages/dsp/test/loopback.test.ts  offline simulation: noise, echo, 44.1/48 kHz mix, clock drift, false-alarm checks
@@ -44,7 +44,7 @@ stays on "Scanning". Messages with a bad CRC are dropped and shown as errors.
 npm install
 npm test          # from the repo root: all tests incl. the offline simulation
 npm run dev       # HTTPS dev server on your LAN (self-signed cert)
-npm run build     # static files in dist/ for any HTTPS host
+npm run build     # dist/index.html, one self-contained file for any HTTPS host
 ```
 
 ## Testing on two phones

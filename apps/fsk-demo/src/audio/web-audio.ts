@@ -3,7 +3,14 @@
  * and the speaker. The UI talks to this; this talks to the framework-free core.
  */
 import { DEFAULT_FSK, FskConfig, ReceiverEvent, modulateMessage } from '@airbit/dsp';
-import rxWorkletUrl from './rx.worklet.ts?worker&url';
+import rxWorkletCode from 'virtual:rx-worklet';
+
+// The worklet is inlined as text and loaded from a Blob URL, so no extra file is fetched.
+let rxWorkletUrl: string | null = null;
+function workletUrl(): string {
+  rxWorkletUrl ??= URL.createObjectURL(new Blob([rxWorkletCode], { type: 'text/javascript' }));
+  return rxWorkletUrl;
+}
 
 export type AdapterEvent = ReceiverEvent | { type: 'ready'; sampleRate: number };
 
@@ -44,7 +51,7 @@ export class Listener {
         channelCount: 1,
       },
     });
-    await ac.audioWorklet.addModule(rxWorkletUrl);
+    await ac.audioWorklet.addModule(workletUrl());
     this.source = ac.createMediaStreamSource(this.stream);
     this.node = new AudioWorkletNode(ac, 'airbit-rx', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
     this.node.port.onmessage = (m: MessageEvent<AdapterEvent>) => this.onEvent(m.data);

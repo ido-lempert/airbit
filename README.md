@@ -34,10 +34,10 @@ npm install
 npm test          # protocol unit tests + FSK loopback simulation
 npm run typecheck
 npm run dev       # HTTPS dev server for the FSK demo (self-signed cert, LAN)
-npm run build     # static build in apps/fsk-demo/dist
+npm run build     # apps/fsk-demo/dist/index.html: one self-contained file
 ```
 
-Every push to `main` builds the demo and deploys it to GitHub Pages (HTTPS, so the microphone works): `https://<owner>.github.io/airbit/`. Pages must be enabled with source "GitHub Actions". See [apps/fsk-demo/README.md](apps/fsk-demo/README.md) for testing on two phones.
+Every push to `main` builds the demo and deploys it to GitHub Pages (HTTPS, so the microphone works): `https://<owner>.github.io/airbit/`. Pages must be enabled with source "GitHub Actions". Release builds are a single `index.html` with all JS, CSS and the AudioWorklet inlined (the worklet loads from a Blob URL), so the page makes no extra requests. See [apps/fsk-demo/README.md](apps/fsk-demo/README.md) for testing on two phones.
 
 ## Roadmap
 
