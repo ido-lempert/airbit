@@ -1,4 +1,4 @@
-name: Deploy FSK demo to GitHub Pages
+name: Deploy Airbit to GitHub Pages
 on:
   push:
     branches: [main]
@@ -21,10 +21,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/fsk-demo/dist
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest

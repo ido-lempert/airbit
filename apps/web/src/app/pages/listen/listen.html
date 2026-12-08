@@ -1,0 +1,58 @@
+<header class="bar">
+  <a routerLink="/" class="back" aria-label="Back">‹</a>
+  <h2>Listen</h2>
+  <span></span>
+</header>
+
+<ab-radar [state]="s().radar" [progress]="progress()" />
+<p class="status">{{ statusLine() }}</p>
+
+@if (s().file; as f) {
+  <section class="card incoming" [attr.data-state]="s().state">
+    <div class="card-head">Incoming file <span class="sid">#{{ sessionLabel(f.sessionId) }}</span></div>
+    <ab-file-preview [name]="f.name" [mimeType]="f.mimeType" [bytes]="f.size" [extension]="f.extension" />
+    @if (s().state !== 'failed' || s().receivedChunks > 0) {
+      <ab-transfer-progress
+        [bytesDone]="s().receivedBytes"
+        [bytesTotal]="f.size"
+        [chunks]="s().receivedChunks"
+        [totalChunks]="f.totalChunks"
+        [bytesPerSec]="s().bytesPerSec"
+        [etaSec]="s().etaSec"
+      />
+    }
+    @if (s().note) {
+      <p class="note">{{ s().note }}</p>
+    }
+    @if (s().state === 'completed') {
+      <div class="buttons">
+        <button class="primary" type="button" (click)="save()">Save file</button>
+        <button type="button" (click)="again()">Listen again</button>
+      </div>
+      <p class="hint">{{ saved() || 'Airbit never opens received files. Check them before opening.' }}</p>
+    } @else if (s().state === 'failed') {
+      <div class="buttons"><button type="button" (click)="again()">Listen again</button></div>
+    } @else {
+      <div class="buttons"><button type="button" class="danger" (click)="rx.cancel()">Cancel</button></div>
+    }
+  </section>
+} @else if (s().state === 'failed' || s().state === 'cancelled') {
+  <section class="card">
+    <p class="note">{{ s().note }}</p>
+    <div class="buttons"><button class="primary" type="button" (click)="again()">Listen again</button></div>
+  </section>
+} @else {
+  <div class="buttons center"><button type="button" class="danger" routerLink="/">Stop</button></div>
+}
+
+<footer class="diag">
+  @if (rx.mic(); as m) {
+    <div class="tones" aria-hidden="true">
+      @for (b of toneBars(); track $index) {
+        <span [style.height.%]="b"></span>
+      }
+    </div>
+    <span>{{ m.sampleRate ? m.sampleRate / 1000 + ' kHz' : '' }} · mic processing {{ m.processingOff ? 'off' : 'ON (may block ultrasound)' }}</span>
+  }
+  <span>frames {{ s().stats.frames }} · rejected {{ s().stats.rejected }}@if (s().stats.frames) { · {{ s().stats.lastSnrDb }} dB SNR}</span>
+</footer>

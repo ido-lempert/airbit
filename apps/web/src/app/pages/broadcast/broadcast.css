@@ -1,0 +1,12 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.state { text-align: center; font-weight: 600; margin: -6px 0 0; }
+.state[data-state='failed'] { color: var(--err); }
+.state[data-state='completed'] { color: var(--ok); }
+.card { display: grid; gap: 16px; }
+.card-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.sid { font-family: ui-monospace, monospace; text-transform: none; letter-spacing: 0; }
+.note { margin: 0; color: var(--muted); font-size: .9rem; }
+.note.err { color: var(--err); }
+.buttons { display: flex; gap: 10px; }
+.buttons > * { flex: 1; }
+.warn { color: var(--muted); font-size: .78rem; text-align: center; margin: auto 0 8px; }

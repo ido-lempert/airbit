@@ -1,0 +1,39 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.radar { width: min(68vw, 280px); aspect-ratio: 1; color: var(--accent); transition: color .3s; }
+.radar svg { width: 100%; height: 100%; overflow: visible; }
+.grid { fill: none; stroke: currentColor; stroke-opacity: .18; stroke-width: 1; }
+.sweep { transform-origin: 100px 100px; opacity: 0; }
+.pulse { fill: none; stroke: currentColor; stroke-width: 2; opacity: 0; transform-origin: 100px 100px; }
+.core { fill: currentColor; opacity: .5; transform-origin: 100px 100px; }
+.blip { fill: var(--signal); opacity: 0; transform-origin: 138px 62px; }
+.progress-track, .progress { fill: none; stroke-width: 5; opacity: 0; }
+.progress-track { stroke: currentColor; stroke-opacity: .12; }
+.progress { stroke: var(--signal); stroke-linecap: round; transition: stroke-dasharray .5s; }
+.check, .cross { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.check { stroke: var(--ok); } .cross { stroke: var(--err); }
+.radar-label { margin: 0; font-weight: 600; letter-spacing: .02em; color: var(--text); }
+
+[data-state='idle'] { color: var(--muted); }
+[data-state='initializing'] .core { animation: breathe 1s ease-in-out infinite; opacity: 1; }
+[data-state='scanning'] .sweep { opacity: 1; animation: spin 2.4s linear infinite; }
+[data-state='signal'] { color: var(--signal); }
+[data-state='signal'] .sweep { opacity: 1; animation: spin 1.2s linear infinite; }
+[data-state='signal'] .blip { opacity: 1; animation: blink .5s ease-in-out infinite alternate; }
+[data-state='signal'] .pulse, [data-state='metadata'] .pulse, [data-state='receiving'] .pulse { animation: ripple 1.6s ease-out infinite; }
+[data-state='signal'] .p2, [data-state='metadata'] .p2, [data-state='receiving'] .p2 { animation-delay: .8s; }
+[data-state='metadata'] { color: var(--signal); }
+[data-state='metadata'] .blip, [data-state='receiving'] .blip { opacity: 1; animation: none; }
+[data-state='metadata'] .core, [data-state='receiving'] .core, [data-state='signal'] .core { opacity: 1; }
+[data-state='receiving'] { color: var(--signal); }
+[data-state='receiving'] .progress, [data-state='receiving'] .progress-track { opacity: 1; }
+[data-state='completed'] { color: var(--ok); }
+[data-state='completed'] .check { opacity: 1; }
+[data-state='completed'] .core, [data-state='failed'] .core { opacity: 0; }
+[data-state='failed'] { color: var(--err); }
+[data-state='failed'] .cross { opacity: 1; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { transform: scale(1.6); opacity: .4; } }
+@keyframes blink { to { transform: scale(1.35); } }
+@keyframes ripple { from { transform: scale(.3); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .radar * { animation-duration: 6s !important; } }

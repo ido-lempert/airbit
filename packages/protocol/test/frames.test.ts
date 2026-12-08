@@ -156,3 +156,17 @@ describe('encoder refuses invalid frames', () => {
 function defaultLimitsWith(over: Partial<ProtocolLimits>): ProtocolLimits {
   return { ...DEFAULT_LIMITS, ...over };
 }
+
+describe('frameLengthFromPrefix', () => {
+  it('reports the length after the header and rejects garbage early', async () => {
+    const { frameLengthFromPrefix, encodeFrame } = await import('../src/index.js');
+    const f = encodeFrame({ type: 'end', sessionId: 7, totalChunks: 3, reason: 0 });
+    expect(frameLengthFromPrefix(f.subarray(0, 1))).toBe(0);
+    expect(frameLengthFromPrefix(f.subarray(0, 7))).toBe(0);
+    expect(frameLengthFromPrefix(f.subarray(0, 8))).toBe(f.length);
+    expect(frameLengthFromPrefix(Uint8Array.of(0x12))).toBe(-1);
+    expect(frameLengthFromPrefix(Uint8Array.of(0xab, 0x29))).toBe(-1); // v2
+    expect(frameLengthFromPrefix(Uint8Array.of(0xab, 0x1f))).toBe(-1); // unknown type
+    expect(frameLengthFromPrefix(f.subarray(0, 8), 10)).toBe(-1); // over the link limit
+  });
+});

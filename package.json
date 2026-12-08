@@ -11,14 +11,17 @@
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "build": "npm run build -w @airbit/fsk-demo",
-    "dev": "npm run dev -w @airbit/fsk-demo"
+    "build": "npm run build -w @airbit/web && npm run build -w @airbit/fsk-demo",
+    "dev": "npm run start -w @airbit/web",
+    "dev:fsk": "npm run dev -w @airbit/fsk-demo",
+    "site": "rm -rf site && mkdir -p site/fsk && cp -r apps/web/dist/browser/. site/ && cp -r apps/fsk-demo/dist/. site/fsk/",
+    "e2e": "npm run e2e -w @airbit/web"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@vitejs/plugin-basic-ssl": "^2.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0",
+    "typescript": "~6.0.0",
     "vite": "^6.0.0",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^2.1.0"

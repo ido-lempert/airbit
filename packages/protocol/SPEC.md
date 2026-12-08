@@ -134,6 +134,10 @@ These are defined here so the frame codec's interface is fixed; their code belon
 
 **Across frames (future):** frame type `0x4` PARITY is reserved for XOR or Reed-Solomon parity over groups of chunks, so a receiver can rebuild a lost chunk without a second pass.
 
+## 8b. Robust mode as implemented in Phase 2
+
+The preamble chirp above is still a plan. Phase 2 ships the Phase 1 4-FSK link instead: 8-symbol tone preamble, then the v1 frame bytes, no FEC yet (`fec = 0`). The link finds the frame length from the header (`frameLengthFromPrefix`, max 255 bytes on this link) and relies on the frame's CRC-32. Robust-mode transfers use 64-byte chunks, files up to 4 KB, metadata ×2 up front then every 4 chunks, END ×2. A METADATA frame is ~90 bytes, so ~7.5 s on air; the 3-second discovery target needs a faster robust mode (see question 6).
+
 ## 9. Throughput reality check (please read)
 
 The 18–20 kHz band is 2 kHz wide. A rough estimate for OFDM in it:
@@ -154,3 +158,4 @@ These are estimates, not measurements, but they suggest the MVP's 1 MB test shou
 3. **One pass or carousel?** Should the sender loop chunks until Stop, so a receiver can fill gaps without a back channel? This is the usual fix for one-way broadcast.
 4. **Session ID size:** 4 bytes here; the spec example shows 3. 2 bytes would save 2 bytes per frame with a 1-in-65 536 collision chance.
 5. **SHA-256 placement:** it makes METADATA 32 bytes longer (~0.5 s in robust mode). It could move to END if discovery time is tight, at the cost of receivers who miss every END.
+6. **Discovery time:** at 100 bit/s a METADATA frame takes ~7.5 s, more than the 3 s target. The radar shows "Signal detected" within ~0.25 s, but the file card needs the whole frame. Options: a faster robust mode (e.g. 10 ms symbols, 8 tones), a short DISCOVERY frame with just name and size, or dropping SHA-256 from METADATA.

@@ -1,13 +1,16 @@
 import { BITS_PER_SYMBOL, FskConfig, toneFrequency } from '../config';
-import { decodeFrame, frameLengthFromHeader, symbolsToBytes } from '../protocol/frame';
+import { symbolsToBytes } from '../protocol/frame';
+import { LinkFraming, phase1Framing } from '../protocol/framing';
 import { goertzelPower } from './goertzel';
 
 export type ReceiverState = 'scanning' | 'locking' | 'decoding';
 
 export type ReceiverEvent =
   | { type: 'preamble'; snrDb: number; atSample: number }
+  /** A frame byte arrived and the framing still accepts the frame. total is 0 until known. */
+  | { type: 'progress'; bytes: number; total: number; snrDb: number }
   | { type: 'message'; payload: Uint8Array; snrDb: number; durationSec: number }
-  | { type: 'error'; reason: 'bad-length' | 'bad-crc'; snrDb: number }
+  | { type: 'error'; reason: 'bad-header' | 'bad-crc' | 'signal-lost'; snrDb: number; bytes: number }
   | { type: 'level'; state: ReceiverState; toneDb: number[]; floorDb: number };
 
 /** Detection tuning. GUESS values, to be tuned on real phones. */
@@ -22,6 +25,10 @@ export interface DetectorTuning {
   minPower: number;
   /** Seconds between 'level' events. 0 disables them. */
   levelInterval: number;
+  /** Give up on a frame after this many consecutive data symbols near the noise floor. */
+  lostSymbols: number;
+  /** A data symbol counts as "near the floor" below this power ratio over the noise floor. */
+  lostSnr: number;
 }
 
 export const DEFAULT_TUNING: DetectorTuning = {
@@ -30,7 +37,15 @@ export const DEFAULT_TUNING: DetectorTuning = {
   allowedMisses: 1,
   minPower: 1e-9, // about -90 dBFS
   levelInterval: 0.1,
+  lostSymbols: 6,
+  lostSnr: 3, // ~5 dB
 };
+
+export interface ReceiverOptions {
+  tuning?: Partial<DetectorTuning>;
+  /** How frames are delimited after the preamble. Default: Phase 1 framing. */
+  framing?: LinkFraming;
+}
 
 const HOPS_PER_SYMBOL = 8;
 const HISTORY = 128; // hops of tone energies kept (must exceed preamble span + lock window)
@@ -82,18 +97,25 @@ export class FskReceiver {
   // decoding
   private dataStart = 0; // sample index where data symbol 0 begins
   private symbols: number[] = [];
-  private frameBytes: number | null = null;
+  private frameBytes = 0; // 0 = not known yet
+  private bytes: number[] = [];
+  private weakRun = 0;
   private snrDb = 0;
   private preambleStart = 0;
 
   private nextLevelAt = 0;
+  private readonly tuning: DetectorTuning;
+  private readonly framing: LinkFraming;
 
   constructor(
     private readonly cfg: FskConfig,
     private readonly sampleRate: number,
     private readonly onEvent: (e: ReceiverEvent) => void,
-    private readonly tuning: DetectorTuning = DEFAULT_TUNING,
+    opts: ReceiverOptions | DetectorTuning = {},
   ) {
+    const o: ReceiverOptions = 'dominance' in opts ? { tuning: opts } : opts;
+    this.tuning = { ...DEFAULT_TUNING, ...o.tuning };
+    this.framing = o.framing ?? phase1Framing(cfg.maxPayload);
     this.symLen = cfg.symbolDuration * sampleRate;
     this.hopLen = this.symLen / HOPS_PER_SYMBOL;
     this.freqs = Array.from({ length: cfg.toneCount }, (_, t) => toneFrequency(cfg, t));
@@ -124,7 +146,9 @@ export class FskReceiver {
   reset(): void {
     this.state = 'scanning';
     this.symbols = [];
-    this.frameBytes = null;
+    this.bytes = [];
+    this.frameBytes = 0;
+    this.weakRun = 0;
   }
 
   // ---------------------------------------------------------------- hops
@@ -207,7 +231,9 @@ export class FskReceiver {
     this.preambleStart = end - this.symLen * this.cfg.preamble.length;
     this.snrDb = this.lockBestSnr;
     this.symbols = [];
-    this.frameBytes = null;
+    this.bytes = [];
+    this.frameBytes = 0;
+    this.weakRun = 0;
     this.state = 'decoding';
     this.onEvent({ type: 'preamble', snrDb: round1(this.snrDb), atSample: Math.round(this.preambleStart) });
     this.tryDecodeSymbol();
@@ -234,19 +260,23 @@ export class FskReceiver {
     }
     this.symbols.push(best);
 
+    // Sender stopped mid-frame (cancelled, walked away): don't decode noise for seconds.
+    this.weakRun = bestP < this.noiseFloor * this.tuning.lostSnr ? this.weakRun + 1 : 0;
+    if (this.weakRun >= this.tuning.lostSymbols) return this.fail('signal-lost');
+
     const perByte = 8 / this.bitsPerSymbol;
-    if (this.frameBytes === null && this.symbols.length === perByte) {
-      const len = symbolsToBytes(this.symbols, this.bitsPerSymbol)[0];
-      this.frameBytes = frameLengthFromHeader(len, this.cfg.maxPayload);
-      if (this.frameBytes === null) {
-        this.onEvent({ type: 'error', reason: 'bad-length', snrDb: round1(this.snrDb) });
-        this.reset();
-        return;
-      }
+    if (this.symbols.length % perByte !== 0) return;
+    this.bytes.push(symbolsToBytes(this.symbols.slice(-perByte), this.bitsPerSymbol)[0]!);
+
+    if (this.frameBytes === 0) {
+      const n = this.framing.frameLength(Uint8Array.from(this.bytes));
+      if (n < 0 || n > this.framing.maxFrameBytes || (n > 0 && n < this.bytes.length)) return this.fail('bad-header');
+      this.frameBytes = n;
     }
-    if (this.frameBytes !== null && this.symbols.length === this.frameBytes * perByte) {
-      const frame = symbolsToBytes(this.symbols, this.bitsPerSymbol);
-      const payload = decodeFrame(frame);
+    this.onEvent({ type: 'progress', bytes: this.bytes.length, total: this.frameBytes, snrDb: round1(this.snrDb) });
+
+    if (this.frameBytes > 0 && this.bytes.length === this.frameBytes) {
+      const payload = this.framing.unwrap(Uint8Array.from(this.bytes));
       if (payload) {
         this.onEvent({
           type: 'message',
@@ -254,11 +284,16 @@ export class FskReceiver {
           snrDb: round1(this.snrDb),
           durationSec: (winEnd - this.preambleStart) / this.sampleRate,
         });
+        this.reset();
       } else {
-        this.onEvent({ type: 'error', reason: 'bad-crc', snrDb: round1(this.snrDb) });
+        this.fail('bad-crc');
       }
-      this.reset();
     }
+  }
+
+  private fail(reason: 'bad-header' | 'bad-crc' | 'signal-lost'): void {
+    this.onEvent({ type: 'error', reason, snrDb: round1(this.snrDb), bytes: this.bytes.length });
+    this.reset();
   }
 
   // ---------------------------------------------------------------- meter
