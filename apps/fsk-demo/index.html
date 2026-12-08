@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>Airbit · Phase 1 sound messaging</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Airbit</h1>
+        <p class="tag">Move files through sound. <small>Phase 1: text over 18–20 kHz FSK</small></p>
+      </header>
+
+      <section class="card">
+        <button id="listen" class="big">Listen</button>
+        <div id="status" data-kind="idle">Idle</div>
+        <div id="meters"></div>
+        <div id="info" class="small"></div>
+      </section>
+
+      <section class="card">
+        <textarea id="message" rows="3" maxlength="400" placeholder="Type a short message…">Hello from Airbit!</textarea>
+        <div class="row">
+          <span id="counter" class="small"></span>
+          <button id="send" class="big">Broadcast</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Log</h2>
+        <ol id="log"></ol>
+      </section>
+
+      <p class="small warn">Anyone nearby with Airbit open can receive what you broadcast. Keep the screen on and the app in front.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "@airbit/dsp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Airbit framework-free DSP: Phase 1 4-FSK modulator, Goertzel detector, streaming preamble detector and demodulator. No DOM or Web Audio.",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./src/index.ts", "default": "./src/index.ts" }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx test/loopback.test.ts"
+  },
+  "license": "UNLICENSED"
+}
