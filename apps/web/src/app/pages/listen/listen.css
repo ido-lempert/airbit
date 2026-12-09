@@ -1,0 +1,17 @@
+:host { display: flex; flex-direction: column; gap: 16px; padding-bottom: 12px; }
+.status { text-align: center; color: var(--muted); margin: -4px 0 0; min-height: 1.4em; font-size: .92rem; }
+.card-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.sid { font-family: ui-monospace, monospace; text-transform: none; letter-spacing: 0; }
+.incoming { display: grid; gap: 16px; animation: rise .35s ease-out; }
+.note { margin: 0; color: var(--muted); font-size: .9rem; }
+.incoming[data-state='failed'] .note { color: var(--err); }
+.incoming[data-state='completed'] .note { color: var(--ok); }
+.hint { margin: 0; color: var(--muted); font-size: .8rem; }
+.buttons { display: flex; gap: 10px; }
+.buttons > * { flex: 1; }
+.center { justify-content: center; }
+.center > * { flex: 0 1 200px; }
+.diag { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; align-items: center; color: var(--muted); font-size: .72rem; }
+.tones { display: flex; gap: 2px; height: 14px; align-items: flex-end; }
+.tones span { width: 4px; min-height: 1px; background: var(--accent); border-radius: 1px; transition: height .1s; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }

@@ -61,7 +61,7 @@ function channel(tx: Float32Array, rate: number, ch: Channel): Float32Array {
 
 function receive(samples: Float32Array, rate: number): ReceiverEvent[] {
   const events: ReceiverEvent[] = [];
-  const rx = new FskReceiver(DEFAULT_FSK, rate, (e) => e.type !== 'level' && events.push(e));
+  const rx = new FskReceiver(DEFAULT_FSK, rate, (e) => e.type !== 'level' && e.type !== 'progress' && events.push(e));
   // feed in 128-sample blocks like an AudioWorklet
   for (let i = 0; i < samples.length; i += 128) rx.push(samples.subarray(i, i + 128));
   return events;

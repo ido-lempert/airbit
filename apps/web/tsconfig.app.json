@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/app",
+    "rootDir": "../..",
+    "types": []
+  },
+  "files": ["src/main.ts"],
+  "include": ["src/**/*.ts", "../../packages/*/src/**/*.ts"],
+  "exclude": ["src/app/core/audio/rx.worklet.ts"]
+}

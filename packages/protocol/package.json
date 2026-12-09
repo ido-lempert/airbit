@@ -18,6 +18,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./link": {
+      "types": "./src/link.ts",
+      "default": "./src/link.ts"
     }
   },
   "private": true

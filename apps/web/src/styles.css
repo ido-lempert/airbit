@@ -1,0 +1,38 @@
+:root {
+  --bg: #0a0f1e;
+  --surface: #121a2f;
+  --border: #22304f;
+  --text: #e8eefc;
+  --muted: #8b98b8;
+  --accent: #38e1d0;
+  --signal: #7c9cff;
+  --ok: #4ade80;
+  --err: #f87171;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(120% 80% at 50% -10%, #16224a 0%, var(--bg) 60%) fixed, var(--bg);
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+ab-root { display: block; min-height: 100%; }
+main {
+  max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+}
+main > * { flex: 1; }
+button {
+  font: inherit; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px 18px; cursor: pointer; transition: transform .08s, background .2s;
+}
+button:active { transform: scale(.98); }
+button.primary { background: linear-gradient(135deg, var(--accent), var(--signal)); color: #06101f; border: none; }
+button.danger { color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, var(--border)); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card { background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+.bar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; }
+.bar h2 { margin: 0; text-align: center; font-size: 1.1rem; }
+.back { color: var(--text); text-decoration: none; font-size: 2rem; line-height: 1; padding: 0 8px; }

@@ -1,0 +1,31 @@
+{
+  "name": "@airbit/web",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "worklet": "node scripts/build-worklet.mjs",
+    "start": "npm run worklet && ng serve --host 0.0.0.0 --ssl",
+    "build": "npm run worklet && ng build && node scripts/inline.mjs",
+    "typecheck": "npm run worklet && ngc -p tsconfig.app.json --noEmit",
+    "e2e": "tsx e2e/loopback.ts"
+  },
+  "dependencies": {
+    "@airbit/dsp": "*",
+    "@airbit/protocol": "*",
+    "@airbit/transfer": "*",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "esbuild": "*"
+  }
+}

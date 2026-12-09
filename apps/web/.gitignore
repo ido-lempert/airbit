@@ -1,0 +1,4 @@
+src/app/core/audio/rx-worklet.generated.ts
+dist/
+.angular/
+out-tsc/

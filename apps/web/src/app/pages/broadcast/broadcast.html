@@ -1,0 +1,50 @@
+<header class="bar">
+  <a routerLink="/" class="back" aria-label="Back">‹</a>
+  <h2>Broadcast</h2>
+  <span></span>
+</header>
+
+<ab-audio-waveform [active]="onAir()" [analyser]="tx.analyser" />
+<p class="state" [attr.data-state]="s().state">{{ label() }}</p>
+
+@if (f(); as f) {
+  <section class="card">
+    <div class="card-head">Outgoing file <span class="sid">#{{ sessionLabel(f.sessionId) }}</span></div>
+    <ab-file-preview [name]="f.name" [mimeType]="f.mimeType" [bytes]="f.size" />
+    <ab-transfer-progress
+      [bytesDone]="s().progress?.bytesSent ?? 0"
+      [bytesTotal]="f.size"
+      [chunks]="s().progress?.chunksSent ?? 0"
+      [totalChunks]="f.totalChunks"
+      [bytesPerSec]="s().bytesPerSec"
+      [etaSec]="s().progress?.remainingSec ?? f.duration"
+      [fraction]="s().progress?.fraction ?? 0"
+    />
+    <p class="note">
+      @if (s().note) {
+        {{ s().note }}
+      } @else {
+        About {{ duration() }} on air. File info goes out first and repeats, so receivers can join late.
+      }
+    </p>
+    @if (onAir() || s().state === 'initializing') {
+      <div class="buttons"><button type="button" class="danger" (click)="tx.stop()">Stop broadcast</button></div>
+    } @else {
+      <div class="buttons">
+        <button type="button" class="primary" (click)="tx.again()">Broadcast again</button>
+        <button type="button" (click)="choose()">Another file</button>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="card">
+    @if (s().note) {
+      <p class="note err">{{ s().note }}</p>
+    }
+    <p class="note">This test build sends small files (up to {{ maxKb }} KB) over the robust sound mode, about 10 bytes per second.</p>
+    <div class="buttons"><button type="button" class="primary" (click)="choose()">Choose a file</button></div>
+  </section>
+}
+
+<input #picker type="file" hidden (change)="picked($event)" (cancel)="tx.cancelPicking()" />
+<p class="warn">Anyone nearby with Airbit open can receive what you broadcast. Keep this screen on and in front.</p>

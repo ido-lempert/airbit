@@ -9,7 +9,11 @@ import { bytesToSymbols, encodeFrame } from '../protocol/frame';
  * fade at both ends, so the switch between tones does not click audibly.
  */
 export function modulateMessage(payload: Uint8Array, cfg: FskConfig, sampleRate: number): Float32Array {
-  const frame = encodeFrame(payload, cfg.maxPayload);
+  return modulateFrame(encodeFrame(payload, cfg.maxPayload), cfg, sampleRate);
+}
+
+/** Preamble + already-framed bytes (see LinkFraming.wrap). */
+export function modulateFrame(frame: Uint8Array, cfg: FskConfig, sampleRate: number): Float32Array {
   const symbols = [...cfg.preamble, ...bytesToSymbols(frame, BITS_PER_SYMBOL(cfg))];
   return modulateSymbols(symbols, cfg, sampleRate);
 }
@@ -38,4 +42,9 @@ export function modulateSymbols(symbols: readonly number[], cfg: FskConfig, samp
 export function airtime(payloadBytes: number, cfg: FskConfig): number {
   const symbols = cfg.preamble.length + ((payloadBytes + 3) * 8) / BITS_PER_SYMBOL(cfg);
   return symbols * cfg.symbolDuration;
+}
+
+/** Airtime in seconds of an already-framed byte string, including the preamble and padding. */
+export function frameAirtime(frameBytes: number, cfg: FskConfig): number {
+  return (cfg.preamble.length + (frameBytes * 8) / BITS_PER_SYMBOL(cfg)) * cfg.symbolDuration + 2 * cfg.padDuration;
 }

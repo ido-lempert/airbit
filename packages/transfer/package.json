@@ -1,0 +1,26 @@
+{
+  "name": "@airbit/transfer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Airbit framework-free transfer layer: broadcast plan and sender/receiver state machines on top of @airbit/protocol and @airbit/dsp. No DOM or Web Audio.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./robust": {
+      "types": "./src/robust.ts",
+      "default": "./src/robust.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@airbit/dsp": "*",
+    "@airbit/protocol": "*"
+  },
+  "license": "UNLICENSED"
+}

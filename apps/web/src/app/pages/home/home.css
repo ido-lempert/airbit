@@ -1,0 +1,13 @@
+:host { display: flex; flex-direction: column; justify-content: center; min-height: 100%; gap: 40px; padding: 24px 0; }
+.hero { text-align: center; }
+.logo { width: 76px; height: 76px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.logo circle { fill: var(--accent); stroke: none; }
+h1 { margin: 10px 0 4px; font-size: 2.4rem; letter-spacing: -.02em; }
+.tagline { margin: 0; color: var(--muted); font-size: 1.1rem; }
+.actions { display: grid; gap: 16px; }
+.big { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 84px; font-size: 1.35rem; }
+.big svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.capability { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); flex: none; }
+.bad .dot { background: var(--err); box-shadow: 0 0 8px var(--err); }
+.bad { color: var(--err); }
