@@ -136,7 +136,7 @@ These are defined here so the frame codec's interface is fixed; their code belon
 
 ## 8b. Robust mode as implemented in Phase 2
 
-The preamble chirp above is still a plan. Phase 2 ships the Phase 1 4-FSK link instead: 8-symbol tone preamble, then the v1 frame bytes, no FEC yet (`fec = 0`). The link finds the frame length from the header (`frameLengthFromPrefix`, max 255 bytes on this link) and relies on the frame's CRC-32. Robust-mode transfers use 64-byte chunks, files up to 4 KB, metadata ×2 up front then every 4 chunks, END ×2. A METADATA frame is ~90 bytes, so ~7.5 s on air; the 3-second discovery target needs a faster robust mode (see question 6).
+The preamble chirp above is still a plan. Phase 2 ships the Phase 1 4-FSK link instead: 8-symbol tone preamble, then the v1 frame bytes, no FEC yet (`fec = 0`). The link finds the frame length from the header (`frameLengthFromPrefix`, max 255 bytes on this link) and relies on the frame's CRC-32. Robust-mode transfers use 64-byte chunks, files up to 1 MiB (about a day on air at ~10 B/s), metadata ×2 up front then every 4 chunks, END ×2. A METADATA frame is ~90 bytes, so ~7.5 s on air; the 3-second discovery target needs a faster robust mode (see question 6).
 
 ## 9. Throughput reality check (please read)
 

@@ -10,3 +10,4 @@
 .buttons { display: flex; gap: 10px; }
 .buttons > * { flex: 1; }
 .warn { color: var(--muted); font-size: .78rem; text-align: center; margin: auto 0 8px; }
+.long { display: block; margin-top: 6px; color: var(--signal); font-weight: 600; }

@@ -18,8 +18,15 @@ export const ROBUST_MAX_FRAME = 255;
  */
 export const ROBUST_CHUNK_SIZE = 64;
 
-/** Phase 2 cap on robust-mode files: ~4 KB is roughly 7 minutes on air. */
-export const ROBUST_MAX_FILE = 4096;
+/**
+ * Cap on robust-mode files: 1 MiB, the MVP test size. At ~10 B/s that is
+ * about a day on air, so the UI shows the estimate before anyone commits.
+ * (The u16 chunk index would allow up to 4 MiB at 64 B chunks.)
+ */
+export const ROBUST_MAX_FILE = 1024 * 1024;
+
+/** Broadcasts longer than this get an explicit "this will take a while" warning. */
+export const ROBUST_LONG_BROADCAST_SEC = 10 * 60;
 
 /** GUESS: metadata twice up front, again every 4 chunks for late joiners, END twice. */
 export const ROBUST_SCHEDULE: Required<ScheduleOptions> = {

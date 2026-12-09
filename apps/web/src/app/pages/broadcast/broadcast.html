@@ -25,6 +25,9 @@
         {{ s().note }}
       } @else {
         About {{ duration() }} on air. File info goes out first and repeats, so receivers can join late.
+        @if (long()) {
+          <strong class="long">Sound mode sends about 10 bytes per second, so keep both phones awake, close together and plugged in.</strong>
+        }
       }
     </p>
     @if (onAir() || s().state === 'initializing') {
@@ -41,7 +44,7 @@
     @if (s().note) {
       <p class="note err">{{ s().note }}</p>
     }
-    <p class="note">This test build sends small files (up to {{ maxKb }} KB) over the robust sound mode, about 10 bytes per second.</p>
+    <p class="note">Files up to {{ maxSize }}. Sound mode sends about 10 bytes per second, so a 1 KB note takes ~2 minutes and 100 KB takes ~3 hours.</p>
     <div class="buttons"><button type="button" class="primary" (click)="choose()">Choose a file</button></div>
   </section>
 }

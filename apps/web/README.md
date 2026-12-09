@@ -15,7 +15,7 @@ and fails if anything would still be loaded separately.
 
 1. Open the Pages link on both phones (HTTPS). Turn media volume up on the sender.
 2. Phone A: **Listen**, allow the microphone. The radar sweeps.
-3. Phone B: **Broadcast**, pick a small file (up to 4 KB; a short .txt is ideal).
+3. Phone B: **Broadcast**, pick a file (up to 1 MB, but about 10 bytes/s: a short .txt is ideal for a first test).
 4. Within about a second of the first frame A shows **Signal detected**; after ~8 s the file card appears
    (Metadata received), then progress per 64-byte chunk (~6.5 s each). When all chunks arrive and the
    SHA-256 matches, tap **Save file**.

@@ -145,7 +145,7 @@ try {
   await page.waitForTimeout(300);
   check('stop works', (await page.getAttribute('.state', 'data-state')) === 'cancelled');
 
-  const big = Buffer.alloc(10_000, 1);
+  const big = Buffer.alloc(1024 * 1024 + 1, 1);
   await page.setInputFiles('input[type=file]', { name: 'big.bin', mimeType: 'application/octet-stream', buffer: big });
   await page.waitForTimeout(500);
   check('oversized file is refused with a message', (await page.textContent('body'))!.includes('Larger files need the high-speed mode'));
