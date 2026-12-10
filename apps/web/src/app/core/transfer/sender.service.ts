@@ -57,7 +57,7 @@ export class SenderService {
       if (file.size === 0) throw new Error('The file is empty.');
       if (file.size > ROBUST_MAX_FILE)
         throw new Error(
-          `This test build sends files up to ${ROBUST_MAX_FILE / 1024} KB over the robust sound mode. Larger files need the high-speed mode coming in Phase 3.`,
+          `Files up to ${ROBUST_MAX_FILE / 1024 / 1024} MB can be broadcast for now. Larger files need the high-speed mode coming in Phase 3.`,
         );
       // Same file again keeps the session, so receivers can fill gaps from a second pass.
       const same = this.file && this.meta && sameFile(this.file, file);

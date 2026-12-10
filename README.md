@@ -35,7 +35,7 @@ explicit transfer states from `@airbit/transfer`.
 Airbit v1 frames go straight onto the Phase 1 4-FSK link (preamble, then frame
 bytes). The receiver asks `frameLengthFromPrefix()` after each byte and drops
 the frame as soon as the magic byte, version or type is wrong, so the radar's
-"Signal detected" only fires for real Airbit frames. Small files (up to 4 KB,
+"Signal detected" only fires for real Airbit frames. Files (up to 1 MB,
 64-byte chunks) are sent the same way until OFDM arrives in Phase 3. Metadata
 goes out twice first and again every 4 chunks so late joiners can sync;
 broadcasting the same file again keeps the session id so receivers fill gaps.

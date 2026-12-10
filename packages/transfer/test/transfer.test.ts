@@ -8,6 +8,7 @@ import {
   type ReceiverSnapshot,
   robustAirtime,
   ROBUST_CHUNK_SIZE,
+  ROBUST_MAX_FILE,
   ROBUST_SCHEDULE,
   SenderMachine,
 } from '../src/index';
@@ -153,5 +154,12 @@ describe('BroadcastPlan and SenderMachine', () => {
   it('frame sizes in the plan match the encoded frames', async () => {
     const { plan } = await robustPlan(150);
     for (let i = 0; i < plan.frames.length; i++) expect((await plan.frameBytes(i)).length).toBe(plan.frames[i]!.bytes);
+  });
+
+  it('plans a broadcast at the robust-mode size cap', async () => {
+    const { plan } = await robustPlan(ROBUST_MAX_FILE);
+    expect(plan.meta.totalChunks).toBe(16384);
+    expect(plan.progressAt(plan.totalDuration + 1).bytesSent).toBe(ROBUST_MAX_FILE);
+    console.log(`INFO  1 MiB robust broadcast: ${(plan.totalDuration / 3600).toFixed(1)} h on air`);
   });
 });
